@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MYDB Paneli</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --card-2: #162032;
+            --border: #334155;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-soft: rgba(56, 189, 248, 0.14);
+            --success: #4ade80;
+            --success-soft: rgba(74, 222, 128, 0.14);
+            --danger: #f87171;
+            --danger-soft: rgba(248, 113, 113, 0.14);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 28px;
+        }
+
+        .container {
+            max-width: 1120px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .badge {
+            font-size: 0.8rem;
+            color: var(--accent);
+            background: var(--accent-soft);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            padding: 5px 10px;
+            border-radius: 999px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .tab-btn {
+            background: var(--card);
+            color: var(--muted);
+            border: 1px solid var(--border);
+            padding: 9px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.15s ease;
+        }
+
+        .tab-btn:hover {
+            color: var(--text);
+            border-color: var(--accent);
+        }
+
+        .tab-btn.active {
+            background: var(--accent-soft);
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px;
+            overflow-x: auto;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+            margin-bottom: 18px;
+        }
+
+        .panel-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label {
+            font-size: 0.78rem;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        input {
+            background: var(--card-2);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 9px 11px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #082f49;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 9px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.08);
+        }
+
+        .status-msg {
+            font-size: 0.86rem;
+            padding: 6px 11px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .status-msg.ok {
+            display: inline-block;
+            color: var(--success);
+            background: var(--success-soft);
+            border: 1px solid rgba(74, 222, 128, 0.35);
+        }
+
+        .status-msg.err {
+            display: inline-block;
+            color: var(--danger);
+            background: var(--danger-soft);
+            border: 1px solid rgba(248, 113, 113, 0.35);
+        }
+
+        .meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            color: var(--muted);
+            font-size: 0.88rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 11px 13px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        th {
+            color: var(--muted);
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .empty, .error {
+            padding: 24px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .error { color: var(--danger); }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>MYDB Paneli</h1>
+        <span class="badge">Spring Boot • localhost:8080</span>
+    </header>
+
+    <div class="tabs" id="tabs">
+        <button class="tab-btn active" data-endpoint="/api/customers">Customers</button>
+        <button class="tab-btn" data-endpoint="/api/employees">Employees</button>
+        <button class="tab-btn" data-endpoint="/api/products">Products</button>
+        <button class="tab-btn" data-endpoint="/api/expenses">Expenses</button>
+        <button class="tab-btn" data-endpoint="/api/transactions">Transactions</button>
+    </div>
+
+    <div class="panel">
+        <div class="panel-title" id="formTitle">Yeni Kayıt Ekle (Customers)</div>
+        <form id="createForm">
+            <div class="form-grid" id="formFields"></div>
+            <div class="actions">
+                <button type="submit" class="btn-primary">Kaydet (POST)</button>
+                <span class="status-msg" id="statusMsg"></span>
+            </div>
+        </form>
+    </div>
+
+    <div class="panel">
+        <div class="meta">
+            <span id="endpointLabel">/api/customers</span>
+            <span id="countLabel">Yükleniyor...</span>
+        </div>
+        <div id="tableWrapper"></div>
+    </div>
+</div>
+
+<script>
+    const tabs = document.querySelectorAll('.tab-btn');
+    const form = document.getElementById('createForm');
+    const formTitle = document.getElementById('formTitle');
+    const formFields = document.getElementById('formFields');
+    const statusMsg = document.getElementById('statusMsg');
+    const endpointLabel = document.getElementById('endpointLabel');
+    const countLabel = document.getElementById('countLabel');
+    const tableWrapper = document.getElementById('tableWrapper');
+
+    // Tablo boşsa bile kullanabileceğimiz varsayılan alan şablonları
+    const fallbackSchemas = {
+        '/api/customers': ['firstname', 'lastname', 'email', 'referralid'],
+        '/api/employees': ['firstname', 'lastname', 'email', 'salary'],
+        '/api/products': ['name', 'price', 'stock'],
+        '/api/expenses': ['description', 'amount', 'date'],
+        '/api/transactions': ['customerid', 'productid', 'employeeid', 'quantity', 'total']
+    };
+
+    let currentEndpoint = '/api/customers';
+    let currentWritableFields = [];
+
+    function setStatus(type, text) {
+        statusMsg.className = 'status-msg';
+        if (!type) return;
+        statusMsg.classList.add(type);
+        statusMsg.textContent = text;
+    }
+
+    function buildForm(columns) {
+        // Otomatik artan ID alanlarını formdan hariç tutuyoruz
+        const idLike = ['id', 'customerid', 'employeeid', 'productid', 'expenseid', 'transactionid'];
+        const filtered = columns.filter(col => {
+            const lower = col.toLowerCase();
+            // Customers/Transactions gibi dış anahtar referansları (referralid vb.) kalabilir
+            if (lower === 'id') return false;
+            if (currentEndpoint === '/api/customers' && lower === 'customerid') return false;
+            if (currentEndpoint === '/api/employees' && lower === 'employeeid') return false;
+            if (currentEndpoint === '/api/products' && lower === 'productid') return false;
+            if (currentEndpoint === '/api/expenses' && lower === 'expenseid') return false;
+            if (currentEndpoint === '/api/transactions' && lower === 'transactionid') return false;
+            return !idLike.includes(lower) || lower.endsWith('id');
+        });
+
+        currentWritableFields = filtered.length > 0 ? filtered : (fallbackSchemas[currentEndpoint] || ['name']);
+
+        formFields.innerHTML = currentWritableFields.map(col => `
+        <div class="field">
+          <label for="f_${col}">${col}</label>
+          <input id="f_${col}" name="${col}" type="text" placeholder="${col}" />
+        </div>
+      `).join('');
+    }
+
+    async function loadEndpoint(endpoint) {
+        currentEndpoint = endpoint;
+        const tabName = endpoint.split('/').pop();
+        formTitle.textContent = `Yeni Kayıt Ekle (${tabName.charAt(0).toUpperCase() + tabName.slice(1)})`;
+        endpointLabel.textContent = endpoint;
+        countLabel.textContent = 'Yükleniyor...';
+        tableWrapper.innerHTML = '<div class="empty">Veriler çekiliyor...</div>';
+
+        try {
+            const res = await fetch(endpoint);
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}`);
+            }
+            const data = await res.json();
+
+            if (!Array.isArray(data) || data.length === 0) {
+                countLabel.textContent = '0 kayıt';
+                tableWrapper.innerHTML = '<div class="empty">Bu tabloda henüz kayıt yok.</div>';
+                buildForm(fallbackSchemas[endpoint] || []);
+                return;
+            }
+
+            countLabel.textContent = `${data.length} kayıt`;
+            const columns = Object.keys(data[0]);
+            buildForm(columns);
+
+            const thead = `<thead><tr>${columns.map(col => `<th>${col}</th>`).join('')}</tr></thead>`;
+            const tbody = `<tbody>${data.map(row => `
+          <tr>${columns.map(col => `<td>${row[col] ?? ''}</td>`).join('')}</tr>
+        `).join('')}</tbody>`;
+
+            tableWrapper.innerHTML = `<table>${thead}${tbody}</table>`;
+        } catch (err) {
+            countLabel.textContent = 'Hata';
+            tableWrapper.innerHTML = `<div class="error">Veri alınamadı: ${err.message}</div>`;
+            buildForm(fallbackSchemas[endpoint] || []);
+        }
+    }
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        setStatus(null, '');
+
+        const payload = {};
+        for (const col of currentWritableFields) {
+            const input = document.getElementById(`f_${col}`);
+            if (!input) continue;
+            const val = input.value.trim();
+            if (val === '') {
+                payload[col] = null;
+            } else if (!Number.isNaN(Number(val)) && /^-?\d+(\.\d+)?$/.test(val)) {
+                payload[col] = Number(val);
+            } else {
+                payload[col] = val;
+            }
+        }
+
+        try {
+            const res = await fetch(currentEndpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!res.ok) {
+                const errText = await res.text();
+                throw new Error(`HTTP ${res.status}${errText ? ' - ' + errText : ''}`);
+            }
+
+            form.reset();
+            setStatus('ok', 'Kayıt başarıyla eklendi!');
+            await loadEndpoint(currentEndpoint);
+        } catch (err) {
+            setStatus('err', `Eklenemedi: ${err.message}`);
+        }
+    });
+
+    tabs.forEach(btn => {
+        btn.addEventListener('click', () => {
+            setStatus(null, '');
+            tabs.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            loadEndpoint(btn.dataset.endpoint);
+        });
+    });
+
+    loadEndpoint('/api/customers');
+</script>
+</body>
+</html>
