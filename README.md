@@ -1,8 +1,8 @@
-# MYDB — Spring Boot Katmanlı Mimari & Web Arayüzü
+# MYDB — Spring Boot Layered Architecture & Web UI
 
-Spring Boot ve Spring Data JPA kullanılarak geliştirilmiş, **Lombok kullanılmadan** (standart getter/setter ve yapıcı metotlarla) kurgulanmış 5 tablolu katmanlı mimari (`Entity`, `Repository`, `Service`, `Controller`) ve basit bir web paneli (`index.html`) örneğidir.
+A 5-table layered Spring Boot and Spring Data JPA application built **without Lombok** (using explicit constructors, getters, and setters), paired with a lightweight web interface (`index.html`) for viewing records and creating new entries.
 
-## Kapsanan Tablolar ve Uç Noktalar
+## Tables and Endpoints
 
 * **Customers:** `/api/customers`
 * **Employees:** `/api/employees`
@@ -10,17 +10,17 @@ Spring Boot ve Spring Data JPA kullanılarak geliştirilmiş, **Lombok kullanıl
 * **Expenses:** `/api/expenses`
 * **Transactions:** `/api/transactions`
 
-## Mimari Yapı
+## Architecture
 
-* **Entity:** Veritabanı tablolarına karşılık gelen Java sınıfları.
-* **Repository:** Spring Data JPA üzerinden veritabanı sorgularını yöneten arayüzler.
-* **Service:** İş kurallarını ve null/veri doğrulamalarını (`BigDecimal` kontrolleri dâhil) barındıran katman.
-* **Controller:** HTTP isteklerini (`GET`, `POST` vb.) karşılayıp JSON yanıtları üreten REST uç noktaları.
-* **Static UI (`src/main/resources/static/index.html`):** Tablolar arası geçiş, kayıt listeleme ve yeni kayıt ekleme (`POST`) arayüzü.
+* **Entity:** Java classes mapped to MySQL database tables.
+* **Repository:** Spring Data JPA interfaces handling database queries.
+* **Service:** Business rules and validation logic (including `BigDecimal` checks).
+* **Controller:** REST endpoints handling HTTP requests (`GET`, `POST`, etc.) and returning JSON responses.
+* **Static UI (`src/main/resources/static/index.html`):** Tabbed browser view to list records across all 5 tables and submit new records (`POST`).
 
-## Yapılandırma (`application.properties`)
+## Configuration (`application.properties`)
 
-`src/main/resources/application.properties` dosyasında kendi yerel MySQL ayarlarını tanımlaman gerekir:
+Configure your local MySQL connection in `src/main/resources/application.properties`:
 
 ```properties
 spring.application.name=mydb
